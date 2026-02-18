@@ -33,5 +33,5 @@ app.get("/", (req, res) => {
 
 // Lancement serveur
 app.listen(PORT, () => {
-  console.log(`🚀 Serveur lancé sur http://localhost:${PORT}`);
+  console.log(`Serveur lancé sur http://localhost:${PORT}`);
 });

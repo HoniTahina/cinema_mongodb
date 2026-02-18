@@ -7,6 +7,8 @@ interface Movie {
   year: number;
   genre: string;
   duration: number;
+  poster?: string;
+  description?: string;
 }
 
 function App() {
@@ -17,6 +19,8 @@ function App() {
   const [year, setYear] = useState<number | "">("");
   const [genre, setGenre] = useState("");
   const [duration, setDuration] = useState<number | "">("");
+  const [poster, setPoster] = useState("");
+  const [description, setDescription] = useState("");
 
   const [editingId, setEditingId] = useState<string | null>(null);
 
@@ -32,7 +36,7 @@ function App() {
   }, []);
 
   const handleAddMovie = () => {
-    const newMovie = { title, director, year, genre, duration };
+    const newMovie = { title, director, year, genre, duration, poster, description };
     fetch("http://localhost:3000/api/movies", {
       method: "POST",
       headers: {
@@ -58,7 +62,7 @@ function App() {
       headers: {
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ title, director, year, genre, duration }),
+      body: JSON.stringify({ title, director, year, genre, duration, poster, description }),
     })
       .then(() => {
         resetForm();
@@ -82,6 +86,8 @@ function App() {
     setYear(movie.year);
     setGenre(movie.genre);
     setDuration(movie.duration);
+    setPoster(movie.poster || "");
+    setDescription(movie.description || "");
   };
 
   const resetForm = () => {
@@ -91,6 +97,8 @@ function App() {
     setYear("");
     setGenre("");
     setDuration("");
+    setPoster("");
+    setDescription("");
   };
 
   return (
@@ -144,6 +152,23 @@ function App() {
 
       <br />
 
+      <input
+        type="text"
+        placeholder="URL de l'affiche"
+        value={poster}
+        onChange={(e) => setPoster(e.target.value)}
+      />
+
+      <br />
+      
+      <textarea
+        placeholder="Description"
+        value={description}
+        onChange={(e) => setDescription(e.target.value)}
+      />
+
+      <br />
+
       {editingId ? (
         <>
           <button onClick={handleUpdateMovie}>Modifier</button>
@@ -157,7 +182,9 @@ function App() {
       <ul>
         {movies.map((movie) => (
           <li key={movie._id}>
+            {movie.poster && <img src={movie.poster} alt={movie.title} style={{width: "100px", height: "150px"}} />}
             <strong>{movie.title}</strong> — {movie.director} ({movie.year}) [{movie.genre}, {movie.duration} min]
+            <p>{movie.description}</p>
             <br />
             <button onClick={() => startEditing(movie)}>Modifier</button>
             <button onClick={() => handleDeleteMovie(movie._id)}>Supprimer</button>
