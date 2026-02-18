@@ -14,8 +14,22 @@ export const createMovie = async (req:Request, res: Response) => {
 
 export const getAllMovies = async (req: Request, res: Response) => {
     try {
-        const movies = await Movie.find();
-        res.status(201).json(movies);
+        const filter: any = {};
+        if (req.query.title) {
+            filter.title = { $regex: req.query.title, $options: "i" }; // insensible à la casse
+        }
+        if (req.query.genre) {
+            filter.genre = req.query.genre; // exact match
+        }
+
+        const sortOption: any = {};
+        if (req.query.sort === "year") {
+            sortOption.year = -1; // Descendant (plus récent en premier)
+        }
+
+        const movies = await Movie.find(filter).sort(sortOption);
+        res.status(200).json(movies);
+
     } catch (error) {
         res.status(500).json({ message: "Erreur lors de la récupération des films", error });
     }

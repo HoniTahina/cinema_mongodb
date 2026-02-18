@@ -21,19 +21,31 @@ function App() {
   const [duration, setDuration] = useState<number | "">("");
   const [poster, setPoster] = useState("");
   const [description, setDescription] = useState("");
+  // Pour filtrer la liste affichée
+  const [genreFilter, setGenreFilter] = useState(""); 
+
+  const [search, setSearch] = useState("");
+  const [sort, setSort] = useState("");
 
   const [editingId, setEditingId] = useState<string | null>(null);
 
   const fetchMovies = () => {
-    fetch("http://localhost:3000/api/movies")
+    let url = `http://localhost:3000/api/movies?`;
+
+    if (search) url += `title=${encodeURIComponent(search)}&`;
+    if (genre) url += `genre=${encodeURIComponent(genre)}&`;
+    if (sort) url += `sort=${encodeURIComponent(sort)}&`;
+
+    fetch(url)
       .then((res) => res.json())
       .then((data: Movie[]) => setMovies(data))
       .catch((err) => console.error("Erreur API :", err));
+      
   };
 
   useEffect(() => {
     fetchMovies();
-  }, []);
+  }, [search, genre, sort]);
 
   const handleAddMovie = () => {
     const newMovie = { title, director, year, genre, duration, poster, description };
@@ -102,97 +114,136 @@ function App() {
   };
 
   return (
-    <div style={{textAlign: "center", padding: "20px", marginTop: "-50px"}}>
-      <h1>Gestionnaire de Films</h1>
+      <div style={{ padding: "20px", textAlign: "center" }}>
+        <h1>Gestionnaire de Films</h1>
 
-      <h2>{editingId ? "Modifier un film" : "Ajouter un film"}</h2>
+        <h2>{editingId ? "Modifier un film" : "Ajouter un film"}</h2>
 
-      <input
-        type="text"
-        placeholder="Titre"
-        value={title}
-        onChange={(e) => setTitle(e.target.value)}
-      />
+        <input
+          type="text"
+          placeholder="Titre"
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          style={{ margin: "5px" }}
+        />
+        <br />
+        <input
+          type="text"
+          placeholder="Réalisateur"
+          value={director}
+          onChange={(e) => setDirector(e.target.value)}
+          style={{ margin: "5px" }}
+        />
+        <br />
+        <input
+          type="number"
+          placeholder="Année"
+          value={year}
+          onChange={(e) => setYear(Number(e.target.value))}
+          style={{ margin: "5px" }}
+        />
+        <br />
+        <input
+          type="text"
+          placeholder="Genre"
+          value={genre}
+          onChange={(e) => setGenre(e.target.value)}
+          style={{ margin: "5px" }}
+        />
+        <br />
+        <input
+          type="number"
+          placeholder="Durée (min)"
+          value={duration}
+          onChange={(e) => setDuration(Number(e.target.value))}
+          style={{ margin: "5px" }}
+        />
+        <br />
+        <input
+          type="text"
+          placeholder="Poster URL"
+          value={poster}
+          onChange={(e) => setPoster(e.target.value)}
+          style={{ margin: "5px" }}
+        />
+        <br />
+        <textarea
+          placeholder="Description"
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+          style={{ margin: "5px", width: "300px", height: "80px" }}
+        />
+        <br />
 
-      <br />
+        {editingId ? (
+          <>
+            <button onClick={handleUpdateMovie} style={{ margin: "5px" }}>Modifier</button>
+            <button onClick={resetForm} style={{ margin: "5px" }}>Annuler</button>
+          </>
+        ) : (
+          <button onClick={handleAddMovie} style={{ margin: "5px" }}>Ajouter</button>
+        )}
 
-      <input
-        type="text"
-        placeholder="Réalisateur"
-        value={director}
-        onChange={(e) => setDirector(e.target.value)}
-      />
+        <hr style={{ margin: "20px 0" }} />
 
-      <br />
+        <div style={{ display: "flex", gap: "10px", justifyContent: "center", marginBottom: "20px" }}>
+          <input
+            type="text"
+            placeholder="Rechercher un film..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
 
-      <input
-        type="number"
-        placeholder="Année"
-        value={year}
-        onChange={(e) => setYear(Number(e.target.value))}
-      />
+          <select value={genre} onChange={(e) => setGenre(e.target.value)}>
+            <option value="">Tous les genres</option>
+            <option value="Action">Action</option>
+            <option value="Drama">Drama</option>
+            <option value="Comedy">Comédie</option>
+            <option value="Sci-Fi">Science-Fiction</option>
+          </select>
 
-      <br />
+          <select value={sort} onChange={(e) => setSort(e.target.value)}>
+            <option value="">Aucun tri</option>
+            <option value="year">Plus récents</option>
+          </select>
+        </div>
 
-      <input
-        type="text"
-        placeholder="Genre"
-        value={genre}
-        onChange={(e) => setGenre(e.target.value)}
-      />
+        <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center" }}>
+          {movies.map((movie) => (
+            <div
+              key={movie._id}
+              style={{
+                border: "1px solid #ccc",
+                borderRadius: "8px",
+                padding: "10px",
+                margin: "10px",
+                width: "220px",
+                boxShadow: "2px 2px 5px rgba(0,0,0,0.2)"
+              }}
+            >
+              {movie.poster && (
+                <img
+                  src={movie.poster}
+                  alt={movie.title}
+                  style={{ width: "100%", borderRadius: "4px" }}
+                />
+              )}
+              <h3>{movie.title}</h3>
+              <p>{movie.year} — {movie.genre}</p>
+              <p style={{ height: "40px", overflow: "hidden" }}>{movie.description}</p>
+              <button
+                onClick={() => handleDeleteMovie(movie._id)}
+                style={{ color: "white", backgroundColor: "red", marginRight: "5px" }}
+              >
+                Supprimer
+              </button>
+              <button onClick={() => startEditing(movie)}>Modifier</button>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
 
-      <br />
-
-      <input
-        type="number"
-        placeholder="Durée (min)"
-        value={duration}
-        onChange={(e) => setDuration(Number(e.target.value))}
-      />
-
-      <br />
-
-      <input
-        type="text"
-        placeholder="URL de l'affiche"
-        value={poster}
-        onChange={(e) => setPoster(e.target.value)}
-      />
-
-      <br />
-      
-      <textarea
-        placeholder="Description"
-        value={description}
-        onChange={(e) => setDescription(e.target.value)}
-      />
-
-      <br />
-
-      {editingId ? (
-        <>
-          <button onClick={handleUpdateMovie}>Modifier</button>
-          <button onClick={resetForm}>Annuler</button>
-        </>
-      ) : (
-        <button onClick={handleAddMovie}>Ajouter</button>
-      )}
-
-      <hr />
-      <ul>
-        {movies.map((movie) => (
-          <li key={movie._id}>
-            {movie.poster && <img src={movie.poster} alt={movie.title} style={{width: "100px", height: "150px"}} />}
-            <strong>{movie.title}</strong> — {movie.director} ({movie.year}) [{movie.genre}, {movie.duration} min]
-            <p>{movie.description}</p>
-            <br />
-            <button onClick={() => startEditing(movie)}>Modifier</button>
-            <button onClick={() => handleDeleteMovie(movie._id)}>Supprimer</button>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
 }
 
 export default App;
